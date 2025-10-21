@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Will You Marry Me? 💍</title>
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  background: #0b0b0f;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: sans-serif;
+  color: #f4f4f8;
+  overflow: hidden;
+}
+
+.card {
+  text-align: center;
+  padding: 36px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+  max-width: 500px;
+  position: relative;
+}
+
+h1 {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+p.message {
+  margin-bottom: 20px;
+  min-height: 24px;
+  color: #ffd166;
+  font-weight: 500;
+}
+
+.btn-row {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+button {
+  width: 150px;
+  height: 60px;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.4s ease;
+  position: relative;
+}
+
+#yesBtn {
+  background: linear-gradient(90deg,#ffb703,#fb8500);
+  color: #1a0b00;
+}
+
+#noBtn {
+  background: transparent;
+  color: #f4f4f8;
+  border: 2px solid rgba(255,255,255,0.08);
+}
+
+/* Overlay for YES */
+.overlay {
+  position: fixed;
+  inset:0;
+  background: rgba(0,0,0,0.85);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: #f4f4f8;
+  z-index: 999;
+  text-align: center;
+  padding: 20px;
+}
+
+.overlay.show {
+  display: flex;
+  animation: pop 0.4s ease forwards;
+}
+
+@keyframes pop {
+  from { opacity:0; transform: scale(0.9); }
+  to { opacity:1; transform: scale(1); }
+}
+
+.overlay .card {
+  background: rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.06);
+  padding: 28px;
+  border-radius: 16px;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+}
+
+/* Confetti particles */
+.confetti {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  background: #ffd166;
+  top: 0;
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.9;
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Will you marry me?</h1>
+  <p class="message" id="message"></p>
+  <div class="btn-row">
+    <button id="yesBtn">YES</button>
+    <button id="noBtn">NO</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div style="font-size:64px;">💖</div>
+    <h2>She said YES! 🎉</h2>
+    <p>Now celebrate this special moment ❤️</p>
+    <button id="closeOverlay" style="margin-top:12px;width:150px;height:50px;border-radius:12px;font-weight:700;">Close</button>
+  </div>
+</div>
+
+<script>
+const yesBtn = document.getElementById('yesBtn');
+const noBtn = document.getElementById('noBtn');
+const message = document.getElementById('message');
+const overlay = document.getElementById('overlay');
+const closeOverlay = document.getElementById('closeOverlay');
+
+const messages = [
+  "Please love me 😢",
+  "Are you sure? I’ll bring you chocolate 🍫",
+  "But I’ll miss you forever 💔",
+  "I’ll do anything for you 😭",
+  "Okay fine… just say YES 😩❤️"
+];
+
+let noCount = 0;
+let yesScale = 1;
+
+// YES button click
+yesBtn.addEventListener('click', () => {
+  overlay.classList.add('show');
+  launchConfetti();
+});
+
+// Close overlay
+closeOverlay.addEventListener('click', () => {
+  overlay.classList.remove('show');
+});
+
+// NO button click
+noBtn.addEventListener('click', () => {
+  if(noCount < messages.length){
+    message.textContent = messages[noCount];
+  }
+
+  yesScale *= 1.1;
+  yesBtn.style.width = 150 * yesScale + 'px';
+  yesBtn.style.height = 60 * yesScale + 'px';
+  yesBtn.style.fontSize = 18 * Math.min(yesScale,2.5) + 'px';
+
+  noCount++;
+});
+
+// NO button dodge on hover — always visible
+noBtn.addEventListener('mouseenter', () => {
+  if(noCount >= 5){
+    const margin = 10;
+    const maxX = window.innerWidth - noBtn.offsetWidth - margin;
+    const maxY = window.innerHeight - noBtn.offsetHeight - margin;
+    const randX = Math.random() * maxX;
+    const randY = Math.random() * maxY;
+    noBtn.style.position = 'absolute';
+    noBtn.style.left = randX + 'px';
+    noBtn.style.top = randY + 'px';
+  }
+});
+
+// Confetti effect
+function launchConfetti(){
+  for(let i=0; i<150; i++){
+    const confetti = document.createElement('div');
+    confetti.classList.add('confetti');
+    confetti.style.background = randomColor();
+    confetti.style.left = Math.random() * window.innerWidth + 'px';
+    confetti.style.animation = `fall ${2 + Math.random()*3}s linear forwards`;
+    document.body.appendChild(confetti);
+    setTimeout(()=> confetti.remove(), 5000);
+  }
+}
+
+function randomColor(){
+  const colors = ['#ffd166','#06d6a0','#ef476f','#118ab2','#073b4c'];
+  return colors[Math.floor(Math.random()*colors.length)];
+}
+
+// Optional: close overlay with ESC
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && overlay.classList.contains('show')){
+    overlay.classList.remove('show');
+  }
+});
+
+// Confetti animation
+const style = document.createElement('style');
+style.innerHTML = `
+@keyframes fall {
+  0% { transform: translateY(0) rotate(0deg);}
+  100% { transform: translateY(100vh) rotate(360deg);}
+}
+`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>
+
+
+
+
